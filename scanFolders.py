@@ -64,11 +64,16 @@ def scanFolder(theInputFolder, theOutputFolder):
     unmatchedItems = []
     for item in theInputFolder.iterdir():
         matched = False
+        # Keep the native path for cache keys and sub-process arguments, but use
+        # a forward-slash version for matching: the expressions in matches.csv
+        # are written with "/" separators and need to work on Windows too.
         itemStr = str(item)
+        matchItemStr = item.as_posix()
         if item.is_dir():
-            itemStr = itemStr + "/"
+            itemStr = itemStr + os.sep
+            matchItemStr = matchItemStr + "/"
         for match in matches:
-            if (matched == False) and (not re.match(match, itemStr) == None):
+            if (matched == False) and (not re.match(match, matchItemStr) == None):
                 matched = True
                 if args["verbose"]:
                     print("ScanFolder       - matched: " + itemStr + " with " + match)
