@@ -1,6 +1,5 @@
 # Standard libraries.
 import os
-import sys
 import shutil
 import pathlib
 import argparse
@@ -97,13 +96,13 @@ for inputPath in args["input"].iterdir():
     # Handle PowerPoint (PPTX) files - convert to a series of images.
     elif inputPathSuffix in [".pptx"]:
         # Use (external application) LibreOffice (this can be the headless or GUI version) to convert the PPTX file to PDF...
-        libreofficeExec = "soffice" if sys.platform != "win32" else "libreoffice"
+        libreofficeExec = "soffice"
         libreofficeCmd = [libreofficeExec, "--headless", "--convert-to", "pdf", "--outdir", str(outputPath), inputPathStr]
         officeToMarkdownLib.printIfVerbose(args["verbose"], "ProcessSlideshow - running: " + " ".join([f"{value}" for value in libreofficeCmd]))
         try:
             libreofficeResult = subprocess.run(libreofficeCmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         except FileNotFoundError:
-            raise RuntimeError("LibreOffice command line tool ('soffice' or 'libreoffice') not found in PATH.")
+            raise RuntimeError("LibreOffice command line tool ('soffice') not found in PATH.")
         except subprocess.CalledProcessError as e:
             raise RuntimeError(f"LibreOffice conversion failed:\n{e.stderr}")
         tempPDFPath = outputPath / pathlib.Path(inputPath.stem + ".pdf")
